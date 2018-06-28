@@ -23,3 +23,4 @@ Visual studio網址: <br />
 Executor是你這副牌如何使用的代碼文件，在Game\AI\Decks下新建文件，命名为kiwiExecutor.cs。
 並增加模板:
 ![image](https://github.com/handsomekiwi/windbot-for-using/blob/master/ignore%20this/wiki1.PNG)
+![image](https://github.com/handsomekiwi/windbot-for-using/blob/master/ignore%20this/wiki2.PNG)
