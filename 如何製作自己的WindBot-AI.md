@@ -22,11 +22,39 @@ Visual studio網址: <br />
 2.創建Executor<br />
 Executor是你這副牌如何使用的代碼文件，在Game\AI\Decks下新建文件，命名为kiwiExecutor.cs。
 並增加模板:
-![image](https://github.com/handsomekiwi/windbot-for-using/blob/master/ignore%20this/wiki1.PNG)
-![image](https://github.com/handsomekiwi/windbot-for-using/blob/master/ignore%20this/wiki2.PNG)
+```C#
+using YGOSharp.OCGWrapper.Enums;
+using System.Collections.Generic;
+using WindBot;
+using WindBot.Game;
+using WindBot.Game.AI;
+
+namespace WindBot.Game.AI.Decks
+{
+    [Deck("kiwi", "AI_kiwi", "kiwi")]
+    public class kiwiExecutor : DefaultExecutor
+    {
+        public class CardId
+        {
+            public const int LeoWizard = 4392470;            
+        }
+
+        public kiwiExecutor(GameAI ai, Duel duel)
+            : base(ai, duel)
+        {            
+            AddExecutor(ExecutorType.Repos, CheckRepos);           
+        }
+
+        private bool CheckRepos()
+        {
+            return true;
+        }
+    }
+}
+```
 <br />
 class CardId:卡組裡所有的卡 <br />
-kiwiExecutor(GameAI ai, Duel duel):AI出卡的判斷邏輯<br />
+KiwiExecutor(GameAI ai, Duel duel):AI出卡的判斷邏輯<br />
 
 3.跑跑看<br />
 在[偵錯]->[WindBot屬性]填寫如下圖，開始試運行<br />
@@ -38,4 +66,54 @@ kiwiExecutor(GameAI ai, Duel duel):AI出卡的判斷邏輯<br />
 **WindBot只會使用牌組的Executor中指定了的卡，其他卡一律不做任何操作，除了攻擊和必發效果。**<br />
 
 **所以我们要做的事就是給每個卡寫用法。**<br />
-4.建立卡名的類別
+4.建立卡名的類別<br/>
+WindBot只能辨識卡片密碼來操作卡片，為了方便程式的撰寫，我們把卡片密碼設給我們取的卡名<br />
+```c#
+public class CardId
+        {
+            public const int BetaTheMagnetWarrior = 39256679;
+            public const int DarkHole = 53129443;
+            public const int HarpiesFeatherDuster = 18144506;
+            public const int SolemnStrike = 40605147;
+        }
+```
+5.最簡單的Executor,讓AI會通召磁石戰士、使用神之通告<br/>
+在kiwiExecutor修改如下:
+```c#
+public kiwiExecutor(GameAI ai, Duel duel)
+            : base(ai, duel)
+        {
+            AddExecutor(ExecutorType.Summon, CardId.BetaTheMagnetWarrior);
+            AddExecutor(ExecutorType.Activate, CardId.SolemnStrike, DefaultSolemnStrike);
+            AddExecutor(ExecutorType.Repos, CheckRepos);           
+        }
+```
+在這裡，AI在能召喚時，召喚磁石戰士。或者改成另一種寫法:
+```c#
+public kiwiExecutor(GameAI ai, Duel duel)
+            : base(ai, duel)
+        {
+            AddExecutor(ExecutorType.Summon, CardId.BetaTheMagnetWarrior, WarriorSummon);                    
+        }
+
+        private bool WarriorSummon()
+        {
+            return true;
+        }
+```
+在這裡，AI能召喚磁石戰士時，會根據函數的返回值來判斷是否召喚磁石戰士。<br/>
+
+神之通告的寫法你會發現多一個DefaultSolemnStrike()函數，而我們並沒有撰寫，<br/>
+這是因為我們使用DefaultExecutor.cs裡的預設函數，在這文件中，有許多已經寫好的函數，<br/>
+你可以直接套用，節省開發時間。<br/>
+
+回過頭來，介紹ExecutorType<br/>
+
+ExecutorType有如下幾種：<br/>
+    Summon:通常召喚，包含上級召喚
+    SpSummon:特殊召喚，包含同調超量等規則特召，也就是不包含儀式融合等效果特召    
+    Repos:改變攻守，包含反轉召喚   
+    MonsterSet:怪獸卡裡側放置    
+    SpellSet:魔法、陷阱卡放置，包含古遺物等作為魔限卡的放置  
+    Activate:發動，包含魔限卡的發動，及怪獸卡的效果發動，和效果特召  
+    SummonOrSet:對方怪獸比較強則放置，否則召喚   
