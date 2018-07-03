@@ -128,3 +128,67 @@ public kiwiExecutor(GameAI ai, Duel duel)
 
 ## Executor判斷函數的寫法
 在前面，我們已經介紹整個AI的構成，接下來要介紹的是在7個ExecutorType裡，判斷要不要執行
+
+### 1.一卡多個效果<br/>
+现在许多卡片有多個效果，而我们要先把每個效果做區分，才能在Executor對各效果做判斷<br/>
+#### 1.根據卡片的位置<br/>
+參考:異色眼絕零龍<br/>
+```C#
+private bool OddEyesAbsoluteDragoneff()
+        {            
+            if (Card.Location == CardLocation.MonsterZone)
+            {                
+                return Duel.Player == 1;
+            }
+            else if (Card.Location == CardLocation.Grave)
+            {               
+                AI.SelectCard(CardId.OddEyesWingDragon);
+                return true;
+            }
+            return false;
+        }
+```
+當在場上時，在對方回合發動，在墓地時，選擇異色眼輝翼龍發動<br/>
+#### 2.被動發動<br/>
+像"召喚成功時"，這樣的效果敘述，以ActivateDescription==-1來判斷
+#### 3.當兩個效果同一時段選擇發動<br/>
+參考:鳥統士的處理<br/>
+```C#
+protected bool DefaultCastelTheSkyblasterMusketeerEffect()
+        {
+            if (ActivateDescription == AI.Utils.GetStringId(_CardId.CastelTheSkyblasterMusketeer, 0))
+                return false;
+            ClientCard target = AI.Utils.GetProblematicEnemyCard();
+            if (target != null)
+            {
+                AI.SelectNextCard(target);
+                return true;
+            }
+            return false;
+        }
+```
+鳥統士如果是第一個效果，不發動。第二個效果選擇需要解决的對方的卡發動。
+
+## 2.其他細節判斷<br/>
+當多個效果區分開來，在寫入自己的判斷。<br/>
+例如:光之援軍<br/>
+假如我们墓地手裡有萊登拿露米娜絲，沒有則拿萊登，要如何寫呢?<br/>
+```c#
+private bool ChargeOfTheLightBrigadeEffect()
+        {
+            if (Bot.HasInGraveyard(CardId.Raiden) || Bot.HasInHand(CardId.Raiden))
+                AI.SelectCard(CardId.Lumina);
+            else
+                AI.SelectCard(CardId.Raiden);
+            return true;
+         }
+```
+其他一些判斷變量:<br/>
+Duel.Phase == DuelPhase.Main1 在準備階段1時<br/>
+Duel.Player == 1 在對手回合時<br/>
+Duel.LastSummonPlayer == 0 上個召喚怪獸的人是AI時<br/>
+Duel.LastChainPlayer == 0 上個發動連鎖的人是AI時<br/>
+Duel.Turn == 1 在回合為1時<br/>
+Enemy.BattlingMonster.Id == CardId.Raiden 當進行戰鬥的對手怪獸是萊登時<br/>
+Bot.LifePoints < 1000 當AI的生命值小於1000時<br/>
+AI.Utils.IsChainTarget(Card) 當卡片是效果對象時<br/>
