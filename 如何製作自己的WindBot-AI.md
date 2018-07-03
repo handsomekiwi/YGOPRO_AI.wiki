@@ -108,7 +108,7 @@ public kiwiExecutor(GameAI ai, Duel duel)
 這是因為我們使用DefaultExecutor.cs裡的預設函數，在這文件中，有許多已經寫好的函數，<br/>
 你可以直接套用，節省開發時間。<br/>
 
-回過頭來，介紹ExecutorType<br/>
+回過頭來，介紹```ExecutorType```<br/>
 
 **ExecutorType有如下幾種：**<br/>
     Summon:通常召喚，包含上級召喚
@@ -184,11 +184,61 @@ private bool ChargeOfTheLightBrigadeEffect()
          }
 ```
 其他一些判斷變量:<br/>
-Duel.Phase == DuelPhase.Main1 在準備階段1時<br/>
-Duel.Player == 1 在對手回合時<br/>
-Duel.LastSummonPlayer == 0 上個召喚怪獸的人是AI時<br/>
-Duel.LastChainPlayer == 0 上個發動連鎖的人是AI時<br/>
-Duel.Turn == 1 在回合為1時<br/>
-Enemy.BattlingMonster.Id == CardId.Raiden 當進行戰鬥的對手怪獸是萊登時<br/>
-Bot.LifePoints < 1000 當AI的生命值小於1000時<br/>
-AI.Utils.IsChainTarget(Card) 當卡片是效果對象時<br/>
+```Duel.Phase == DuelPhase.Main1``` 在準備階段1時<br/>
+```Duel.Player == 1``` 在對手回合時<br/>
+```Duel.LastSummonPlayer == 0``` 上個召喚怪獸的人是AI時<br/>
+```Duel.LastChainPlayer == 0``` 上個發動連鎖的人是AI時<br/>
+```Duel.Turn == 1``` 在回合為1時<br/>
+```Enemy.BattlingMonster.Id == CardId.Raiden``` 當進行戰鬥的對手怪獸是萊登時<br/>
+```Bot.LifePoints < 1000``` 當AI的生命值小於1000時<br/>
+```AI.Utils.IsChainTarget(Card)``` 當卡片是效果對象時<br/>
+
+## 3.AI選擇卡片、位置、表側形式<br/>
+### 1.選擇卡片<br/>
+最簡單的就一個```AI.SelectCard()```<br/>
+參考上列的異色眼絕零龍<br/>
+### 2.帶cost或多重選擇<br/>
+這種多重選擇的，需要看ygopro的選擇次數決定，<br/>
+目前有```AI.SelectNextCard()```，```AI.SelectThirdCard()```，<br/>
+能做到三次選擇。<br/>
+以露米娜絲的效果為例，我們想讓她在墓地沒有萊登時優先丟棄萊登，否則丟棄沃爾夫等卡，然後特殊召喚萊登等調整。<br/>
+```c#
+ private bool LuminaEffect()
+        {
+            if (!Bot.HasInGraveyard(CardId.Raiden) && Bot.HasInHand(CardId.Raiden))
+            {
+                AI.SelectCard(CardId.Raiden);
+            }
+            else
+            {
+                AI.SelectCard(new[] {
+                    CardId.Wulf,
+                    CardId.Felis,
+                    CardId.Minerva,
+                    CardId.ThousandBlades
+                });
+            }
+            AI.SelectNextCard(new[] {
+                    CardId.Raiden,
+                    CardId.Felis
+                });
+            return true;
+        }
+```
+而以```new[]```的方式，AI會以當前有的卡做優先選擇。<br/>
+### 3.選擇表側形式<br/>
+```AI.SelectPosition(CardPosition.FaceUpAttack)```選擇表側表示攻擊<br/>
+### 4.選擇位置<br/>
+在新大師規則下，多了Link召喚，位置的選擇變得十分重要，目前只有選擇一種位置。<br/>
+```AI.SelectPlace(Zones.z0)```選擇0號位<br/>
+以下是實際位置號碼<br/>
+```
+--------------------------------
+魔法陷阱區 |4|3|2|1|0|
+主要怪獸區 |4|3|2|1|0|  場地區|5|
+額外怪獸區   |6| |5|
+額外怪獸區   |5| |6|
+主要怪獸區 |0|1|2|3|4|  場地區|5|
+魔法陷阱區 |0|1|2|3|4|
+-----------AI視角----------------
+```
