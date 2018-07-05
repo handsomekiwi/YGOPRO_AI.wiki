@@ -191,7 +191,8 @@ private bool ChargeOfTheLightBrigadeEffect()
 ```Bot.LifePoints < 1000``` 當AI的生命值小於1000時<br/>
 ```AI.Utils.IsChainTarget(Card)``` 當卡片是效果對象時<br/>
 
-## 3.AI選擇卡片、位置、表側形式<br/>
+## 3.AI類<br/>
+在這個類別中，有許多AI專用的函數<br/>
 ### 1.選擇卡片<br/>
 最簡單的就一個```AI.SelectCard()```<br/>
 參考上列的異色眼絕零龍<br/>
@@ -240,3 +241,8 @@ private bool ChargeOfTheLightBrigadeEffect()
 魔法陷阱區 |0|1|2|3|4|
 -----------AI視角----------------
 ```
+### 5.AI.Utils類<br/>
+在這類別中，有許多已經寫好的函數，方便AI抓卡，例如:<br/>
+```AI.Utils.GetBestEnemyCard();```回傳最強的敵方卡<br/>
+```AI.Utils.GetBestEnemyMonster(true, true);```第一個引數是是否只抓表側表示的卡，第二個是只抓能被指定的卡<br/>
+```AI.Utils.ChainContainsCard(CardId.Raiden);```回傳萊登是否在連鎖中<br/>
