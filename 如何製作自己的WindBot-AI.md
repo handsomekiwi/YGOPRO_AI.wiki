@@ -246,3 +246,18 @@ private bool ChargeOfTheLightBrigadeEffect()
 ```AI.Utils.GetBestEnemyCard();```回傳最強的敵方卡<br/>
 ```AI.Utils.GetBestEnemyMonster(true, true);```第一個引數是是否只抓表側表示的卡，第二個是只抓能被指定的卡<br/>
 ```AI.Utils.ChainContainsCard(CardId.Raiden);```回傳萊登是否在連鎖中<br/>
+## 4.ClientCard類<br/>
+```ClientCard```是卡片的一個物件，紀錄卡片相關訊息<br/>
+之前的判斷卡片位置的```Card```就是```ClientCard```的一種實例<br/>
+以下列出一些常用訊息:<br/>
+```Card.Attack```卡片的攻擊力<br/>
+```Card.Defense```卡片的守備力<br/>
+```Card.HasLinkMarker(LinkMarker.Top)```回傳卡片是否有link上<br/>
+```Card.LinkCount```卡片的link數<br/>
+```Card.IsAttack()```回傳卡片是否攻擊表示<br/>
+```Card.IsDisabled()```回傳卡片是否無效<br/>
+```Card.IsFaceup()```回傳卡片是否表側表示<br/>
+```Card.Level```卡片的星數<br/>
+```Card.Race```卡片的種族<br/>
+```Card.Location```卡片的位置<br/>
+```Card.Attribute```卡片的屬性<br/>
