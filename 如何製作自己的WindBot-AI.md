@@ -261,3 +261,30 @@ private bool ChargeOfTheLightBrigadeEffect()
 ```Card.Race```卡片的種族<br/>
 ```Card.Location```卡片的位置<br/>
 ```Card.Attribute```卡片的屬性<br/>
+舉一個例子，我們想讓哥布林德伯格在手裡時，有了這張卡以外的四星怪獸才召喚:
+```c#
+private bool GoblindberghSummon()
+        {
+            foreach (ClientCard check in Bot.Hand.GetMonsters())
+            {
+                if (!check.Equals(check) && check.Level == 4)
+                    return true;
+            }
+            return false;
+        }
+```
+還有一件事要注意:有些函數會返回```ClientCard```物件，例如<br/>
+```AI.Utils.GetBestEnemyMonster(true, true)```<br/>
+```Enemy.BattlingMonster```<br/>
+而當沒有符合條件時會返回```Null````,如果你的寫法是有讀取卡片訊息，<br/>
+會造成非法讀取，使程序錯誤<br/>
+以下是錯誤寫法:
+```c#
+if (Enemy.BattlingMonster.Attack > 1000)
+    return true;
+```
+應改成:
+```c#
+if (Enemy.BattlingMonster!=null && Enemy.BattlingMonster.Attack > 1000)
+    return true;
+```
