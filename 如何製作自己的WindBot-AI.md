@@ -276,7 +276,7 @@ private bool GoblindberghSummon()
 還有一件事要注意:有些函數會返回```ClientCard```物件，例如<br/>
 ```AI.Utils.GetBestEnemyMonster(true, true)```<br/>
 ```Enemy.BattlingMonster```<br/>
-而當沒有符合條件時會返回```Null````,如果你的寫法是有讀取卡片訊息，<br/>
+而當沒有符合條件時會返回```Null```,如果你的寫法是有讀取卡片訊息，<br/>
 會造成非法讀取，使程序錯誤<br/>
 以下是錯誤寫法:
 ```c#
