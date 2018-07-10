@@ -288,9 +288,9 @@ if (Enemy.BattlingMonster.Attack > 1000)
 if (Enemy.BattlingMonster!=null && Enemy.BattlingMonster.Attack > 1000)
     return true;
 ```
-## 4.重載OnNewTurn實現每回合重置變量<br/>
+## 4.重載OnNewTurn實現每回合重置變數<br/>
 如果這個回合沒有使用過戲法小丑的效果，我們會想把牠叼到墓地，但如果有，就不用了。<br/>
-這時我們可以在Executor下添加一個ClownUsed變量，當小丑發過後效果將它設置成True，之後在相關卡發動效果時檢查是否用過了。<br/>
+這時我們可以在Executor下添加一個ClownUsed的全域變數，當小丑發過後效果將它設置成True，之後在相關卡發動效果時檢查是否用過了。<br/>
 ```c#
 bool ClownUsed = false;
 ```
@@ -351,4 +351,25 @@ private bool LuminaEffect()
 決定誰先攻<br/>
 ```OnPreBattleBetween```
 決定攻擊是否進行<br/>
-
+在這詳細介紹```OnPreBattleBetween```<br/>
+AI判斷是否攻擊前，會以自己的attacker和對方的defender為參數調用一次```OnPreBattleBetween```，<br/>
+如果返回值為false，則表示不攻擊，但```OnPreBattleBetween```不比較攻擊力，而是更新```RealPower```，<br/>
+由AI其他部分來比較```RealPower```<br/>
+以歐尼斯特為例:<br/>
+```C#
+public override bool OnPreBattleBetween(ClientCard attacker, ClientCard defender)
+        {
+            if (!defender.IsMonsterHasPreventActivationEffectInBattle())
+            {
+                if (attacker.Attribute == (int)CardAttribute.Light && Bot.HasInHand(CardId.Honest))
+                    attacker.RealPower = attacker.RealPower + defender.Attack;
+            }
+            return base.OnPreBattleBetween(attacker, defender);
+        }
+```
+如果對方的```defender```不是電光皇等阻止歐尼斯特發動效果的卡，```attacker```是光屬性，手里有歐尼斯特，<br/>
+就更新attacker的```RealPower```。然后```return```被繼承的```OnPreBattleBetween```繼續處理其他狀況。<br/>
+## 6.編寫AI的更多建議<br/>
+* 寫AI前，先會打牌
+* 看一遍已寫好的AI牌組
+* 有問題開Issue問
