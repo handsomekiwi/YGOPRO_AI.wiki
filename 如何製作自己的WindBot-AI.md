@@ -288,3 +288,67 @@ if (Enemy.BattlingMonster.Attack > 1000)
 if (Enemy.BattlingMonster!=null && Enemy.BattlingMonster.Attack > 1000)
     return true;
 ```
+## 4.重載OnNewTurn實現每回合重置變量<br/>
+如果這個回合沒有使用過戲法小丑的效果，我們會想把牠叼到墓地，但如果有，就不用了。<br/>
+這時我們可以在Executor下添加一個ClownUsed變量，當小丑發過後效果將它設置成True，之後在相關卡發動效果時檢查是否用過了。<br/>
+```c#
+bool ClownUsed = false;
+```
+```c#
+private bool PerformageTrickClownEffect()
+        {
+            ClownUsed = true;
+            AI.SelectPosition(CardPosition.FaceUpDefence);
+            return true;
+        }
+```
+我們還需要在回合開始時重置```ClownUsed```。<br/>
+Executor提供了OnNewTurn，默認回合開始時執行一遍，我们可以重載它。
+```c#
+public override void OnNewTurn()
+        {
+            ClownUsed = false;
+        }
+```
+以下是比較好的寫法:
+```c#
+public override void OnNewTurn()
+        {
+            ClownUsed = false;
+            base.OnNewTurn();
+        }
+```
+也許在DefaultExcutor裡```重載OnNewTurn()```有一些預先寫好的判斷，重載函數最好加上```base```,才不會略過DefaultExcutor<br/>
+这样，露米娜絲的判斷就可以多一个else：<br/>
+```c#
+private bool LuminaEffect()
+        {
+            if (!Bot.HasInGraveyard(CardId.Raiden) && Bot.HasInHand(CardId.Raiden))
+            {
+                AI.SelectCard(CardId.Raiden);
+            }
+            else if (!ClownUsed && Bot.HasInHand(CardId.PerformageTrickClown))
+            {
+                AI.SelectCard(CardId.PerformageTrickClown);
+            }
+            else
+            {
+以下略...
+```
+## 5.更多重載<br/>
+除了OnNewTurn之外，Executor還有很多函數可以重載。一些常用的如下<br/>
+```OnSelectHand```
+猜拳贏決定先後攻<br/>
+```OnNewPhase```
+在新的階段時<br/>
+```OnSelectYesNo```
+當系統跳出YesNo選擇時<br/>
+```OnChaining```
+連鎖時<br/>
+```OnChainEnd```
+連鎖結束時<br/>
+```OnSelectAttacker```
+決定誰先攻<br/>
+```OnPreBattleBetween```
+決定攻擊是否進行<br/>
+
