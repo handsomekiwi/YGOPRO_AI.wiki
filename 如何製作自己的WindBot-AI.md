@@ -166,7 +166,8 @@ protected bool DefaultCastelTheSkyblasterMusketeerEffect()
         }
 ```
 鳥統士如果是第一個效果，不發動。第二個效果選擇需要解决的對方的卡發動。
-
+#### 4.以階段來區分<br/>
+```Duel.Phase == DuelPhase.BattleStart```此效果在戰鬥階段時發動<br/>
 ## 2.其他細節判斷<br/>
 當多個效果區分開來，在寫入自己的判斷。<br/>
 例如:光之援軍<br/>
@@ -288,7 +289,46 @@ if (Enemy.BattlingMonster.Attack > 1000)
 if (Enemy.BattlingMonster!=null && Enemy.BattlingMonster.Attack > 1000)
     return true;
 ```
-## 4.重載OnNewTurn實現每回合重置變數<br/>
+## 4.Bot,Enemy類<br/>
+此類是一些有關Bot或Enemy的操作，以下為常用函數:<br/>
+```Bot.GetMonsters()```以list型式回傳所有AI的怪獸<br/>
+```Bot.GetSpellCount()```回傳AI的魔限數<br/>
+```Bot.GetRemainingCount(CardId.Raiden, 3)```回傳AI的牌組裡還剩多少萊登<br/>
+```Bot.IsFieldEmpty()```回傳AI是否場上為空<br/>
+```Enemy.HasInMonstersZone(CardId.Raiden, true)```回傳對方場上是否有萊登且不是效果無效的狀態<br/>
+```Enemy.MonsterZone[5] == null```回傳對方第五個怪獸區是否為空<br/>
+舉一個例子，如何召喚刺刀:<br/>
+```c#
+private bool BirrelswordDragonsp()
+        {           
+            IList<ClientCard> material_list = new List<ClientCard>();
+            foreach (ClientCard m in Bot.GetMonsters())
+            {
+                if(m.Id==CardId.CrystronNeedlefiber)
+                {
+                    material_list.Add(m);
+                    break;
+                }
+            }
+            foreach (ClientCard m in Bot.GetMonsters())
+            {
+                if (m.Id == CardId.Linkuriboh || m.HasType(CardType.Tuner))
+                {
+                    material_list.Add(m);
+                    if(material_list.Count==3)
+                        break;
+                }
+            }
+            if(material_list.Count == 3)
+            {
+                AI.SelectMaterials(material_list);
+                return true;
+            }           
+            return false;
+        }
+```
+這裡是當場上有水機、粟子球或協調怪兩體，指定三個送墓特召刺刀，當然融合、同步等都可以這樣做<br/>    
+## 5.重載OnNewTurn實現每回合重置變數<br/>
 如果這個回合沒有使用過戲法小丑的效果，我們會想把牠叼到墓地，但如果有，就不用了。<br/>
 這時我們可以在Executor下添加一個ClownUsed的全域變數，當小丑發過後效果將它設置成True，之後在相關卡發動效果時檢查是否用過了。<br/>
 ```c#
@@ -335,7 +375,7 @@ private bool LuminaEffect()
             {
 以下略...
 ```
-## 5.更多重載<br/>
+## 6.更多重載<br/>
 除了OnNewTurn之外，Executor還有很多函數可以重載。一些常用的如下<br/>
 ```OnSelectHand```
 猜拳贏決定先後攻<br/>
@@ -369,7 +409,7 @@ public override bool OnPreBattleBetween(ClientCard attacker, ClientCard defender
 ```
 如果對方的```defender```不是電光皇等阻止歐尼斯特發動效果的卡，```attacker```是光屬性，手里有歐尼斯特，<br/>
 就更新attacker的```RealPower```。然后```return```被繼承的```OnPreBattleBetween```繼續處理其他狀況。<br/>
-## 6.編寫AI的更多建議<br/>
+## 7.編寫AI的更多建議<br/>
 * 寫AI前，先會打牌
 * 看一遍已寫好的AI牌組
 * 有問題開Issue問
