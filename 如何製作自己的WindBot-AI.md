@@ -226,6 +226,37 @@ private bool ChargeOfTheLightBrigadeEffect()
         }
 ```
 而以```new[]```的方式，AI會以當前有的卡做優先選擇。<br/>
+#### 同一個連鎖上雙重SelectCard錯誤的解決<br/>
+AI選擇都是用```selector```單一變數去處理，所以會用```SelectNextCard()```、```SelectThirdCard()```，去更換```selector```<br/>
+，但當有同一個連鎖出現兩個SelectCard()時，就會出現錯誤，<br/>
+例如當神影依。拿非利連鎖影依蜥蜴時,以下為處理方法:<br/>
+影依蜥蜴送影依獸去墓地:
+```c#
+private bool ShaddollSquamataeff()
+        {
+            ShaddollSquamata_used = true;
+            if (Card.Location == CardLocation.Grave)
+            {
+                if(AI.Utils.ChainContainsCard(CardId.ElShaddollConstruct))
+                {                    
+                   AI.SelectNextCard(CardId.ShaddollBeast);                                   
+                }
+                else
+                {
+                   AI.SelectCard(CardId.ShaddollBeast);                  
+                }
+            }            
+            return true;
+        }
+```
+影依。拿非利送影依隼去墓地:
+```c#
+private bool ElShaddollConstructeff()
+        {
+           AI.SelectCard(CardId.ShaddollFalco);
+            return true;
+        }
+```
 ### 3.選擇表側形式<br/>
 ```AI.SelectPosition(CardPosition.FaceUpAttack)```選擇表側表示攻擊<br/>
 ### 4.選擇位置<br/>
